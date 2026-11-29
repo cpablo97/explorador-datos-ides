@@ -104,20 +104,13 @@
         <div class="ficha-detalle-cell ficha-detalle-cell--vacia"></div>
 
         <div class="ficha-detalle-cell ficha-detalle-cell--footer">
-          <!-- Nunca se conectó a un PDF real (href="#" sin JS detrás) —
-               deshabilitado hasta que exista la generación/descarga real,
-               en vez de dejarlo como un botón que no hace nada al hacer
-               click. -->
-          <a
-            class="btn-outline btn-outline--filled is-disabled"
-            href="#"
-            id="ficha-pdf-link"
-            tabindex="-1"
-            aria-disabled="true"
-            title="Próximamente"
-          >
+          <!-- Abre el diálogo de impresión del navegador, donde se elige
+               "Guardar como PDF" (corrección del cliente: antes estaba
+               deshabilitado). La hoja de estilos de impresión está en
+               ficha-tecnica.css (@media print). -->
+          <button class="btn-outline btn-outline--filled" type="button" id="ficha-pdf-btn">
             ↓ Descarga en PDF
-          </a>
+          </button>
         </div>
       </section>
     </div>
@@ -126,6 +119,7 @@
     <script src="js/stats-donuts.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <script src="js/latex-ajuste.js"></script>
     <script src="js/ficha-tecnica-template.js"></script>
     <script>
       // Portado tal cual de metodologia.html/index.html (montarGridFondo).
@@ -181,6 +175,22 @@
         const indicador = indicadores.find((i) => i.id === id) || indicadores[0];
 
         window.IDESFichaTecnicaTemplate.render(indicador);
+
+        // "Descarga en PDF": diálogo de impresión → "Guardar como PDF". El
+        // título del documento se cambia mientras dura la impresión porque
+        // los navegadores lo usan como nombre sugerido del archivo.
+        document.getElementById("ficha-pdf-btn").addEventListener("click", () => {
+          const tituloOriginal = document.title;
+          document.title = `Ficha técnica IDES — ${indicador.nombre_indicador}`;
+          window.addEventListener(
+            "afterprint",
+            () => {
+              document.title = tituloOriginal;
+            },
+            { once: true },
+          );
+          window.print();
+        });
 
         // Miga dinámica: el 3er nivel (dimensión) depende del indicador
         // resuelto arriba — enlaza de vuelta a su página agrupadora

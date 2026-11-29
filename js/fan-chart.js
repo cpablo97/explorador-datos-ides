@@ -496,6 +496,11 @@
         interactive: true,
         filterIds: null,
         forceRose: false,
+        // false: sin líneas guía ni nombres de localidad. Lo usa el diagrama
+        // de ejemplo de "Cómo leer el gráfico": con una sola localidad, su
+        // guía corría más allá del 100 hacia un nombre que no cabía en sus
+        // márgenes (corrección del cliente: "línea muy larga").
+        mostrarGuias: true,
         incluirBogota: false,
         trailWidth: 16,
         trailFadeDuration: 5000,
@@ -615,6 +620,7 @@
       },
 
       dibujarEtiquetas(guiasLayer, etiquetasLayer) {
+        if (!opts.mostrarGuias) return;
         // El ángulo de cada localidad (y por lo tanto su línea guía y su
         // etiqueta) NUNCA cambia entre años — así que se dibujan una sola
         // vez, como un "rayo" fijo del hub hacia afuera que sigue de largo
