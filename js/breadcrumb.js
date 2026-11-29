@@ -50,5 +50,23 @@
     container.replaceWith(nav);
   }
 
+  // Nav principal en pantallas angostas: es una tira con scroll horizontal
+  // (ver #nav-real en explorador.css). Al cargar, se desplaza para que el
+  // enlace de la página actual quede a la vista — p. ej. "Preguntas
+  // Frecuentes" queda fuera de pantalla a 375px. Solo mueve la tira, nunca
+  // la página.
+  function mostrarEnlaceActivo() {
+    const ul = document.querySelector("#nav-real ul");
+    const activo = ul && ul.querySelector("li.is-active");
+    if (!activo || ul.scrollWidth <= ul.clientWidth) return;
+    const destino = activo.offsetLeft - (ul.clientWidth - activo.offsetWidth) / 2;
+    ul.scrollLeft = Math.max(0, destino - ul.offsetLeft);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mostrarEnlaceActivo);
+  } else {
+    mostrarEnlaceActivo();
+  }
+
   window.IDESBreadcrumb = { render };
 })();

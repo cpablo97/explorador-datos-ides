@@ -582,6 +582,35 @@ body {
   }
 }
 
+/* ---------- Teléfono: Explicación sin gráficos ----------
+   Decisión del usuario (mismo criterio que el Explorador): en teléfonos se
+   ocultan los gráficos de la sección Explicación (palabras de las 3
+   dimensiones, beeswarm, badge de progreso) y se muestra el aviso
+   .aviso-escritorio (estilos en explorador.css). El texto narrativo se
+   sostiene solo, así que se conserva — sin el panel que acompasar, los
+   pasos dejan de medir 60vh cada uno y se leen como texto corrido. El
+   Acto 1 (tarjeta con cifra) no es un gráfico y no cambia. */
+@media (max-width: 560px) {
+  .explicacion .scrolly-visual {
+    display: none;
+  }
+  .explicacion .scrolly-step {
+    min-height: 0;
+    padding-block: 1.25rem;
+  }
+  /* Sin gráfico no hay "paso activo" que destacar: todo el texto a
+     opacidad plena. !important porque GSAP fija opacity/transform inline
+     en .scrolly-step__contenido (ver animarTexto en scrollytelling-intro.js). */
+  .explicacion .scrolly-step__contenido {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .explicacion .scrolly-step__texto {
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+}
+
 /* ---------- Movimiento reducido ----------
    Respaldo CSS de bajo nivel (scroll instantáneo). El grueso del ajuste de
    prefers-reduced-motion vive en JS: gsap.matchMedia() desactiva el drift

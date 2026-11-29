@@ -7,6 +7,15 @@
   const STEP_DURATION = 1200; // ms por transición
   const STEP_PAUSE = 300; // ms de pausa entre años
 
+  // Con prefers-reduced-motion: mismo recorrido 2022 → 2023 → 2024, pero
+  // cada año aparece de golpe (sin interpolar posiciones) y se sostiene el
+  // mismo tiempo que duraría la transición.
+  function prefiereMovimientoReducido() {
+    return (
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
+
   function esperar(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
@@ -21,9 +30,16 @@
     onYearChange && onYearChange(AÑOS[0]);
     await esperar(400);
 
+    const reducido = prefiereMovimientoReducido();
     for (let i = 1; i < AÑOS.length; i++) {
-      onYearStart && onYearStart(AÑOS[i], STEP_DURATION);
-      await chart.transitionToYear(AÑOS[i], STEP_DURATION);
+      if (reducido) {
+        onYearStart && onYearStart(AÑOS[i], 0);
+        chart.setYear(AÑOS[i]);
+        await esperar(STEP_DURATION);
+      } else {
+        onYearStart && onYearStart(AÑOS[i], STEP_DURATION);
+        await chart.transitionToYear(AÑOS[i], STEP_DURATION);
+      }
       onYearChange && onYearChange(AÑOS[i]);
       if (i < AÑOS.length - 1) await esperar(STEP_PAUSE);
     }

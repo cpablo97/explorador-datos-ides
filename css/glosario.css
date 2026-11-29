@@ -48,7 +48,7 @@
 }
 
 .glosario-hero__desc {
-  font: 400 1.5rem/1.625rem var(--font-secondary);
+  font: 400 var(--fs-body-lg)/1.625rem var(--font-secondary);
   color: var(--color-text-primary);
 }
 
@@ -159,6 +159,10 @@
 }
 .glosario-card__fuente a {
   color: inherit;
+}
+/* URLs completas sin espacios: se parten si no caben (ver fuentes.css). */
+.glosario-card__fuente {
+  overflow-wrap: anywhere;
 }
 
 /* Mismo patrón de subrayado-resaltador que .glosario-hero__title/

@@ -12,10 +12,10 @@
    layout de documento simple, título + dos listas, así que no se reutiliza
    el patrón "-hero" de esas páginas. */
 
-/* .page no trae padding-inline propio (ver explorador.css) — cada sección
-   interna aporta su propio inset horizontal (2.5rem, mismo valor que el
-   padding de los "-hero" bordeados de las demás páginas) para no quedar
-   pegada al borde del viewport como sí lo están el nav y la miga de pan. */
+/* Inset horizontal propio (2.5rem, mismo valor que el padding de los
+   "-hero" bordeados de las demás páginas), sumado al margen lateral de
+   .page: así el texto de esta página se alinea con el texto dentro de
+   las cajas bordeadas del resto del sitio. */
 .fuentes-titulo {
   margin-top: 1.5rem;
   padding-inline: 2.5rem;
@@ -61,6 +61,12 @@
 }
 .fuente-oficial__cita a {
   color: inherit;
+}
+/* Las citas traen URLs completas sin espacios — se dejan partir en
+   cualquier punto si no caben, en vez de salirse del viewport. */
+.fuente-oficial__cita,
+.fuente-solicitud__linea {
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Respuestas a solicitudes de información ---------- */
