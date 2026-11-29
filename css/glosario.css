@@ -48,7 +48,7 @@
 }
 
 .glosario-hero__desc {
-  font: 400 1.5rem/1.625rem var(--font-secondary);
+  font: 400 var(--fs-body-lg)/1.625rem var(--font-secondary);
   color: var(--color-text-primary);
 }
 

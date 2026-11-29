@@ -108,10 +108,17 @@
     --font-secondary: 'Inter', sans-serif;
 
     --text-data-1: 600 2.5rem/1 var(--font-primary);
-    --text-body-primary: 400 1.5rem/1.625rem var(--font-primary);
+    /* Cuerpo de texto grande: 24px en desktop (tal cual el diseño) que baja
+       de forma continua hasta 17px en teléfono. El interlineado fijo de
+       1.625rem deja desktop idéntico y da ~1.5 de interlineado en mobile. */
+    --fs-body-lg: clamp(1.0625rem, 0.85rem + 0.9vw, 1.5rem);
+    --text-body-primary: 400 var(--fs-body-lg)/1.625rem var(--font-primary);
     --text-caption-source: 400 0.75rem/1.625rem var(--font-primary);
-    --text-heading-1: 600 4rem/1 var(--font-primary);
-    --text-heading-1-tracking: -3.84px;
+    /* Fluido: 64px desde ~1250px → 36px en teléfono, sin el salto brusco
+       que había en 768px. Tracking en em (−3.84px / 64px = −0.06em) para
+       que acompañe al tamaño. */
+    --text-heading-1: 600 clamp(2.25rem, 1.2rem + 3.6vw, 4rem)/1 var(--font-primary);
+    --text-heading-1-tracking: -0.06em;
     /* Sora Regular 40px — título de cada concepto en el Glosario (ver
        css/glosario.css). Mismo valor que .indicadores-hero__subtitle
        (css/indicadores.css), sin tocar esa regla local para no acoplarla
@@ -128,7 +135,8 @@
    componente. */
 @media (max-width: 768px) {
   :root {
-    --text-heading-1: 600 2.25rem/1.15 var(--font-primary);
-    --text-heading-1-tracking: -2.16px;
+    /* El tamaño ya es fluido (ver arriba); acá solo se abre el
+       interlineado, porque en angosto el título ocupa varias líneas. */
+    --text-heading-1: 600 clamp(2.25rem, 1.2rem + 3.6vw, 4rem)/1.15 var(--font-primary);
   }
 }
