@@ -39,32 +39,12 @@
   // propio del indicador, por eso no viene de fichas-tecnicas.json.
   const METODO_FIJO = "Agregación geométrica";
 
-  function tieneDelimitadoresLatex(latex) {
-    return /\\\(|\\\[|\$/.test(latex);
-  }
-
   // formula_calculo_latex y parametros_normalizacion_latex vienen en LaTeX
-  // real. La mayoría son UNA sola expresión sin delimitadores (todo el
-  // campo es la fórmula) — esas se renderizan enteras con katex.render().
-  // Una excepción en el set (parámetros de normalización de "Camas
-  // pediátricas...") mezcla prosa con una fórmula inline delimitada con
-  // \( \) (una nota al pie) — para esos casos hace falta renderMathInElement
-  // (auto-render), que solo procesa las porciones delimitadas y deja el
-  // resto como texto. Se detecta automáticamente cuál caso es cada campo
-  // en vez de hardcodear el id del indicador con la excepción.
+  // real (a veces mezclado con prosa y fórmulas delimitadas con \( \)).
+  // El render y el ajuste al ancho de la celda, sin scroll horizontal,
+  // viven en js/latex-ajuste.js (compartido con la página de inicio).
   function renderLatex(el, latex) {
-    if (tieneDelimitadoresLatex(latex)) {
-      el.textContent = latex;
-      window.renderMathInElement(el, {
-        delimiters: [
-          { left: "\\(", right: "\\)", display: false },
-          { left: "\\[", right: "\\]", display: true },
-        ],
-        throwOnError: false,
-      });
-    } else {
-      window.katex.render(latex, el, { displayMode: true, throwOnError: false });
-    }
+    window.IDESLatex.renderAjustado(el, latex);
   }
 
   function render(indicador) {

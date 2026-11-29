@@ -24,6 +24,10 @@
 }
 
 .ficha-detalle-cell {
+  /* Fondo sólido (corrección del cliente): el patrón decorativo del fondo
+     de la página ya no se cruza con el texto de las celdas. La celda del
+     nombre lo sobreescribe con el color de la dimensión. */
+  background: var(--color-bg);
   /* Los ítems de grilla no se encogen por debajo de su contenido por
      defecto — sin esto, la fórmula KaTeX ensanchaba toda la columna en
      vez de scrollear dentro de su propia celda. */
@@ -160,5 +164,78 @@
   /* Sin contenido y sin sentido apilada — se omite en mobile. */
   .ficha-detalle-cell--vacia {
     display: none;
+  }
+}
+
+/* ---------- Impresión / "Guardar como PDF" ----------
+   El botón "Descarga en PDF" abre el diálogo de impresión (ver ficha.html).
+   En el papel solo queda la ficha: sin menú, miga de pan, fondo decorativo
+   ni el propio botón. El color de la dimensión en la celda del nombre se
+   conserva (print-color-adjust). */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+  #nav-real,
+  .breadcrumb,
+  #breadcrumb,
+  .grid-fondo,
+  .ficha-detalle-cell--footer,
+  .ficha-detalle-cell--vacia {
+    display: none !important;
+  }
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+  .ficha-detalle {
+    margin-top: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "nombre     donut"
+      "dimension  periodo"
+      "definicion definicion"
+      "metodo     cobertura"
+      "fuente     unidad"
+      "formula    formula"
+      "relevancia relevancia"
+      "normalizacion normalizacion"
+      "fuenteapa  fuenteapa";
+  }
+  .ficha-detalle-cell {
+    background: #fff;
+    padding: 0.9rem 1rem;
+    break-inside: avoid;
+  }
+  .ficha-detalle-cell--nombre {
+    background: var(--dim-color);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .ficha-detalle-cell--donut .stat-mark {
+    max-width: 110px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .ficha-detalle-cell__valor {
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+  .ficha-detalle-cell--nombre .ficha-detalle-cell__valor {
+    font-size: 16pt;
+  }
+  /* En papel no hay scroll: la fórmula se reajusta al ancho impreso
+     (ver beforeprint en js/latex-ajuste.js) y nunca se recorta. */
+  .ficha-detalle-cell--formula .ficha-detalle-cell__valor,
+  .ficha-detalle-cell--normalizacion .ficha-detalle-cell__valor {
+    overflow: visible;
+  }
+  a {
+    color: inherit;
   }
 }

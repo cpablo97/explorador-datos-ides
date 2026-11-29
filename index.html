@@ -131,6 +131,12 @@
                 <div class="scrolly-backdrop" aria-hidden="true"></div>
                 <svg class="beeswarm-panel__svg" id="beeswarm-svg" viewBox="0 0 640 460" aria-hidden="true"></svg>
                 <div class="beeswarm-panel__overlays" id="beeswarm-overlays"></div>
+                <!-- Corrección del cliente: aclarar que cada punto es una
+                     localidad (no un indicador). -->
+                <p class="beeswarm-panel__leyenda">
+                  <span class="beeswarm-panel__leyenda-punto" aria-hidden="true"></span>
+                  Cada punto representa una localidad · el punto destacado es Bogotá D.C.
+                </p>
               </div>
 
               <!-- Badge persistente "Salud · indicador 4 de 8" — solo visible
@@ -160,6 +166,7 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+    <script src="js/latex-ajuste.js"></script>
     <script src="js/scrollytelling-intro.js"></script>
     <script>
       IDESBreadcrumb.render(document.getElementById("breadcrumb"), [{ label: "Inicio" }]);

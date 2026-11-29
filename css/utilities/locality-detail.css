@@ -337,18 +337,14 @@
 /* --- 3. Banda 0-100 (5 tramos) + marcador con el score ---
    Nada de esto es SVG — el dominio es siempre 0-100, así que la posición
    del marcador es directamente `${score}%` (ver locality-detail.js). El
-   marcador se centra sobre el borde superior de la banda (mitad del
-   círculo por encima, mitad superpuesta a la banda — "sobre la raya", no
-   flotando encima de ella con un tallo largo de por medio). */
+   marcador va por encima de la banda y su tallito baja hasta el borde
+   superior de la banda, señalando la posición exacta del score. */
 .locality-detail__track-banda-wrap {
   position: relative;
-  /* Arriba: espacio para la mitad del marcador que sobresale (12px, la
-     mitad de sus 24px de diámetro) más el tallito corto (ver ::before en
-     .track-marcador). Abajo: espacio para la mitad del marcador que cae
-     por debajo del borde superior de la banda. A los lados, 12px — la
-     mitad del diámetro del marcador — para que nunca se recorte al
-     posicionarse sobre el score 0 o 100. */
-  margin: 1.25rem 12px 0.75rem;
+  /* Arriba: el marcador (36px) más su tallito (10px) quedan por encima de
+     la banda — ver .track-marcador. A los lados, 18px (medio diámetro)
+     para que nunca se recorte en los scores 0 o 100. */
+  margin: 3.25rem 18px 0.75rem;
 }
 
 .locality-detail__track-banda {
@@ -395,20 +391,23 @@
    elemento) con translate(-50%,-50%), así la mitad inferior queda
    superpuesta a la banda. El tallito es un ::before puramente decorativo
    que cuelga del propio círculo, sin mover ese centrado. */
+/* Corrección del cliente: resultado más grande y la raya abajo. El
+   círculo queda por encima de la banda y su tallito baja hasta el borde
+   superior de la banda, señalando la posición exacta del score. */
 .locality-detail__track-marcador {
   position: absolute;
-  top: 0;
+  top: -10px;
   z-index: 2;
-  transform: translate(-50%, -50%);
-  width: 24px;
-  height: 24px;
+  transform: translate(-50%, -100%);
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: var(--dim-strong);
   color: var(--crema);
   display: flex;
   align-items: center;
   justify-content: center;
-  font: 700 0.68rem/1 var(--font-primary);
+  font: 700 0.95rem/1 var(--font-primary);
   transition-property: left;
   transition-duration: 0s;
   /* Misma aproximación de d3.easeCubicInOut que .locality-card__bar, para
@@ -418,12 +417,12 @@
 .locality-detail__track-marcador::before {
   content: "";
   position: absolute;
-  bottom: 100%;
+  top: 100%;
   left: 50%;
   transform: translateX(-50%);
   width: 2px;
-  height: 8px;
-  background: var(--color-callout-border);
+  height: 10px;
+  background: var(--dim-strong);
 }
 
 /* --- Divisor entre la banda y la fila de peor/mejor desempeño --- */

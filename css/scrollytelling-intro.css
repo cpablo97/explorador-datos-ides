@@ -100,8 +100,10 @@ body {
    página (comportamiento por defecto de los ítems de grid/flex). */
 .scrolly-visual {
   position: sticky;
-  top: 0;
-  height: 100vh;
+  /* Debajo del menú fijo (ver #nav-real más abajo): --altura-nav la mide
+     scrollytelling-intro.js. */
+  top: var(--altura-nav, 0px);
+  height: calc(100vh - var(--altura-nav, 0px));
   min-width: 0;
   display: flex;
   align-items: center;
@@ -305,6 +307,13 @@ body {
   fill: var(--color-callout-border);
 }
 
+/* Guía nodo de Bogotá → anotación (ver pintar() en scrollytelling-intro.js). */
+.beeswarm-guia-bogota {
+  stroke: color-mix(in srgb, var(--color-text-primary) 45%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
 .beeswarm-eje-texto {
   /* 0.75rem: mismo tamaño que --text-caption-source (css/tokens.css),
      el token que usa el resto del sitio para texto de apoyo/caption. */
@@ -343,6 +352,31 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+
+/* Leyenda fija bajo el beeswarm (corrección del cliente: "cada bolita es
+   una localidad"). Absoluta, colgando del borde inferior del panel, para
+   no alterar su relación de aspecto — los overlays se posicionan en %
+   sobre él y deben seguir calzando con el <svg>. */
+.beeswarm-panel__leyenda {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 0.25rem 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font: 400 0.8rem/1.3 var(--font-primary);
+  color: color-mix(in srgb, var(--color-text-primary) 75%, transparent);
+}
+.beeswarm-panel__leyenda-punto {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-text-primary) 45%, transparent);
 }
 
 /* El punto (left/top) que fija posicionarOverlay() es el ancla de la
@@ -580,6 +614,25 @@ body {
   .indicador-step__interpretacion {
     font-size: 1rem;
   }
+}
+
+/* ---------- Menú fijo al hacer scroll (solo la página de inicio) ----------
+   Corrección del cliente. Fondo sólido a todo el ancho (box-shadow +
+   clip-path extienden el color más allá del margen lateral de .page) para
+   que el contenido no se lea a través del menú. El panel sticky del
+   scrollytelling (.scrolly-visual) arranca justo debajo. */
+#nav-real {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding-block: 0.75rem;
+  background: var(--color-bg);
+  box-shadow: 0 0 0 100vmax var(--color-bg);
+  clip-path: inset(0 -100vmax);
+}
+.acto1,
+.explicacion {
+  scroll-margin-top: var(--altura-nav, 0px);
 }
 
 /* ---------- Teléfono: Explicación sin gráficos ----------

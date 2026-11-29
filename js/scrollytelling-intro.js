@@ -59,12 +59,7 @@
 
   // ---------- Fondo de círculos entrelazados ----------
   // Mismo patrón tiled (SVG <pattern> con círculos + diagonales) usado como
-  // fondo fijo en el resto del sitio (ver index.html raíz del proyecto),
-  // pero ya no completamente estático: animarGridFondo() más abajo anima
-  // patternTransform del propio <pattern> (drift + respiración de escala
-  // muy sutiles) en vez de animar círculos individuales — la textura es un
-  // único tile repetido, así que animar el tile completo mueve "todos los
-  // círculos" a la vez sin necesidad de miles de nodos SVG independientes.
+  // fondo fijo en el resto del sitio — estático, sin animación.
   function montarGridFondo(selector) {
     const contenedor = document.querySelector(selector);
     if (!contenedor) return null;
@@ -104,31 +99,6 @@
     svg.appendChild(fondo);
     contenedor.appendChild(svg);
     return pattern;
-  }
-
-  // Drift + respiración de escala continuos, muy sutiles (16s de ida y
-  // vuelta, ease sine.inOut) — desde el primer frame la pieza se siente
-  // viva sin llamar la atención sobre sí misma. patternTransform no es una
-  // propiedad que GSAP sepa tweenear directamente (no es CSS), así que se
-  // anima un objeto plano {x,y,escala} y se aplica a mano en onUpdate.
-  function animarGridFondo(pattern, contexto) {
-    if (!pattern || contexto.reducido) return;
-    const estado = { x: 0, y: 0, escala: 1 };
-    gsap.to(estado, {
-      x: 26,
-      y: 18,
-      escala: 1.035,
-      duration: 16,
-      ease: "sine.inOut",
-      repeat: -1,
-      yoyo: true,
-      onUpdate: () => {
-        pattern.setAttribute(
-          "patternTransform",
-          `translate(${estado.x} ${estado.y}) scale(${estado.escala})`,
-        );
-      },
-    });
   }
 
   // ---------- Brandmarks decorativos (js/stats-donuts.js) ----------
@@ -260,7 +230,16 @@
       fuenteEl.textContent = `Fuente: ${paso.fuente}`;
     }
 
+    // Paso que la tarjeta muestra ahora. Corrección del cliente (la tarjeta
+    // "titilaba"): Scrollama vuelve a disparar onStepEnter para el mismo
+    // paso al llegar al Acto 1 (pintarPrimero ya lo dejó pintado) y al
+    // volver a él subiendo desde la Explicación — antes eso repetía el
+    // fundido + pop con el mismo contenido. Ahora solo se anima si cambia.
+    let pasoActual = null;
+
     function ir(paso, dimension) {
+      if (paso === pasoActual) return;
+      pasoActual = paso;
       gsap.killTweensOf(cardEl);
       if (contexto.reducido) {
         pintar(paso, dimension);
@@ -279,6 +258,7 @@
     }
 
     function pintarPrimero(paso, dimension) {
+      pasoActual = paso;
       pintar(paso, dimension);
       gsap.set(cardEl, { opacity: 1, scale: 1, y: 0 });
     }
@@ -556,24 +536,9 @@
 
   // ---------- KaTeX (mismo patrón que js/ficha-tecnica-template.js) ----------
 
-  function tieneDelimitadoresLatex(latex) {
-    return /\\\(|\\\[|\$/.test(latex);
-  }
-
+  // Render + ajuste al ancho sin scroll horizontal: ver js/latex-ajuste.js.
   function renderLatex(el, latex) {
-    if (!el || !latex || !window.katex) return;
-    if (tieneDelimitadoresLatex(latex)) {
-      el.textContent = latex;
-      window.renderMathInElement(el, {
-        delimiters: [
-          { left: "\\(", right: "\\)", display: false },
-          { left: "\\[", right: "\\]", display: true },
-        ],
-        throwOnError: false,
-      });
-    } else {
-      window.katex.render(latex, el, { displayMode: true, throwOnError: false });
-    }
+    if (window.IDESLatex) window.IDESLatex.renderAjustado(el, latex);
   }
 
   // ---------- Componente central: renderBeeswarmPanel ----------
@@ -705,13 +670,38 @@
       };
     }
 
+    // La anotación de Bogotá va en su propia franja, debajo del eje y de
+    // "Peor/Mejor desempeño" (corrección del cliente: antes se ubicaba 20
+    // unidades bajo el nodo de Bogotá y se encimaba con los demás nodos, con
+    // la línea del eje y con las etiquetas de los extremos). Una guía
+    // punteada la une con su nodo, y su caja se mantiene dentro del ancho
+    // del eje: cerca de un extremo se corre hacia adentro en vez de salirse.
+    const Y_GUIA_FIN_LOCAL = EJE_Y_LOCAL + 24;
+    const Y_ANOTACION_LOCAL = EJE_Y_LOCAL + 28;
+
     function pintar(fe) {
       fe.sel.attr("cx", (d) => d.x).attr("cy", (d) => d.y);
       const bog = fe.nodos.find((d) => d.esBogota);
-      if (bog) {
-        const p = filaLocalAPixel(fe, bog.x, bog.y + 20);
-        posicionarOverlay(fe.anotacionEl, p.x, p.y, fe.layout ? fe.layout.opacity : 1);
+      if (!bog) return;
+      fe.guiaEl
+        .attr("x1", bog.x)
+        .attr("x2", bog.x)
+        .attr("y1", bog.y + bog.r)
+        .attr("y2", Y_GUIA_FIN_LOCAL);
+
+      const scale = fe.layout ? fe.layout.scale : 1;
+      const p = filaLocalAPixel(fe, bog.x, Y_ANOTACION_LOCAL);
+      const inicioEje = trasladoOrigenX(scale);
+      const finEje = inicioEje + ANCHO_UTIL * scale;
+      const unidadesPorPx = ANCHO_VIEWBOX / (overlaysEl.clientWidth || ANCHO_VIEWBOX);
+      const medioAncho = (fe.anotacionEl.offsetWidth * unidadesPorPx) / 2;
+      let x = p.x;
+      if (medioAncho * 2 >= finEje - inicioEje) {
+        x = (inicioEje + finEje) / 2;
+      } else {
+        x = Math.min(Math.max(x, inicioEje + medioAncho), finEje - medioAncho);
       }
+      posicionarOverlay(fe.anotacionEl, x, p.y, fe.layout ? fe.layout.opacity : 1);
     }
 
     function crearEje(g) {
@@ -746,6 +736,8 @@
     function montarFila(key, spec) {
       const g = svg.append("g").attr("class", "beeswarm-fila").attr("data-fila", key);
       crearEje(g);
+      // Guía punteada nodo de Bogotá → su anotación (ver pintar()).
+      const guiaEl = g.append("line").attr("class", "beeswarm-guia-bogota");
 
       const nodos = spec.localidades.map((loc) => ({
         id: loc.id,
@@ -809,6 +801,7 @@
         simulation,
         labelEl,
         anotacionEl,
+        guiaEl,
         layout: { y: centroDefecto(key), scale: 1, opacity: 1 },
       };
       simulation.on("tick", () => pintar(fe));
@@ -855,7 +848,10 @@
 
     function actualizarAnotacion(key, html) {
       const fe = filas.get(key);
-      if (fe) fe.anotacionEl.innerHTML = html;
+      if (!fe) return;
+      fe.anotacionEl.innerHTML = html;
+      // Su ancho cambió: recalcular la posición (se ajusta a los extremos).
+      pintar(fe);
     }
 
     function actualizarNombreFila(key, nombre) {
@@ -997,8 +993,19 @@
   function init() {
     const contexto = crearContextoMovimiento();
 
-    const patternFondo = document.getElementById("grid-fondo") ? montarGridFondo("#grid-fondo") : null;
-    animarGridFondo(patternFondo, contexto);
+    // Menú fijo arriba (ver #nav-real en scrollytelling-intro.css): su alto
+    // real se expone como --altura-nav para que el panel sticky del
+    // scrollytelling arranque justo debajo y no quede tapado.
+    const navEl = document.getElementById("nav-real");
+    if (navEl && window.ResizeObserver) {
+      new ResizeObserver(() => {
+        document.documentElement.style.setProperty("--altura-nav", `${navEl.offsetHeight}px`);
+      }).observe(navEl);
+    }
+
+    // Fondo estático (corrección del cliente: sin el movimiento
+    // "flotante" que tenía antes), igual que en el resto del sitio.
+    if (document.getElementById("grid-fondo")) montarGridFondo("#grid-fondo");
 
     const titular = document.getElementById("acto0-titular");
     const cta = document.getElementById("acto0-cta");
@@ -1122,6 +1129,38 @@
       let filasDimMontadas = false;
       let filaActivaGlobal = null; // dimensión ya completamente "zoomeada"
       let cierreTween = null; // ver fase "cierre" en onStepEnter — animación de desenfoque propia, no atada a onStepProgress
+      let zoomTween = null; // ver animarZoom()
+      // Paso de la Explicación activo según el último onStepEnter.
+      // Scrollama sigue mandando onStepProgress del paso anterior un instante
+      // después de entrar al siguiente (sobre todo con scroll rápido); sin
+      // este filtro, el "scrubbing" de años de un indicador bandera pisaba
+      // la anotación del indicador que ya estaba en pantalla (corrección
+      // del cliente: gráfica y texto no coincidían).
+      let pasoActivo = null;
+
+      // Transición de zoom entre filas (3 filas ↔ una dimensión, o de una
+      // dimensión a otra) como animación de duración fija al entrar al
+      // paso, en vez de atarla al progreso del scroll a lo largo de todo el
+      // paso (~90vh): así la gráfica ya muestra la dimensión nueva cuando
+      // su texto llega al centro de la pantalla, en ambos sentidos de
+      // scroll.
+      function animarZoom(desde, hacia) {
+        if (!beeswarm) return;
+        if (zoomTween) zoomTween.kill();
+        if (cierreTween) cierreTween.kill();
+        if (contexto.reducido || desde === hacia) {
+          beeswarm.zoom(1, desde, hacia);
+          return;
+        }
+        const estado = { t: 0 };
+        zoomTween = gsap.to(estado, {
+          t: 1,
+          duration: 0.9,
+          ease: "power2.out",
+          onUpdate: () => beeswarm.zoom(estado.t, desde, hacia),
+          onComplete: () => beeswarm.zoom(1, desde, hacia),
+        });
+      }
       const indicadorActivoPorDim = {}; // dim -> mapa id->valor 2024, para restaurar al salir
 
       function fundirPanel(destino) {
@@ -1222,6 +1261,7 @@
           if (!el.dataset.fase) return;
           const paso = PASOS.find((p) => p.el === el);
           if (!paso) return;
+          pasoActivo = paso;
 
           PASOS.forEach((p) => {
             const eraActivo = p.el.classList.contains("is-active");
@@ -1244,23 +1284,35 @@
               // haber visitado alguna dimensión.
               filaActivaGlobal = null;
               restaurarTodasLasFilas();
+              if (zoomTween) zoomTween.kill();
               if (beeswarm) beeswarm.zoom(0, null, null);
             }
             setProgreso(progresoEl, "", false, contexto);
           } else if (paso.fase === "entrada") {
             asegurarFilasDimension();
             const desde = filaActivaGlobal;
-            paso.desdeZoom = desde;
             if (desde && desde !== paso.dim) restaurarFilaDimension(desde);
-            if (beeswarm) beeswarm.zoom(0, desde, paso.dim);
-            setProgreso(progresoEl, NOMBRE_DIMENSION[paso.dim], true, contexto);
-          } else if (paso.fase === "conteo") {
             filaActivaGlobal = paso.dim;
-            if (beeswarm) beeswarm.zoom(1, paso.dim, paso.dim);
+            animarZoom(desde, paso.dim);
+            setProgreso(progresoEl, NOMBRE_DIMENSION[paso.dim], true, contexto);
+          } else if (paso.fase === "conteo" || paso.fase === "indicador") {
+            // Subiendo desde la dimensión siguiente (o con un scroll tan
+            // rápido que se saltó la "entrada"), la fila activa puede ser
+            // otra: se anima el paso hacia esta dimensión.
+            asegurarFilasDimension();
+            const desde = filaActivaGlobal;
+            if (desde !== paso.dim) {
+              if (desde) restaurarFilaDimension(desde);
+              filaActivaGlobal = paso.dim;
+              animarZoom(desde, paso.dim);
+            } else if (!(zoomTween && zoomTween.isActive())) {
+              beeswarm && beeswarm.zoom(1, paso.dim, paso.dim);
+            }
+          }
+
+          if (paso.fase === "conteo") {
             setProgreso(progresoEl, NOMBRE_DIMENSION[paso.dim], true, contexto);
           } else if (paso.fase === "indicador") {
-            filaActivaGlobal = paso.dim;
-            if (beeswarm) beeswarm.zoom(1, paso.dim, paso.dim);
             activarIndicador(paso);
             setProgreso(
               progresoEl,
@@ -1284,6 +1336,7 @@
             restaurarTodasLasFilas();
             if (beeswarm) {
               if (cierreTween) cierreTween.kill();
+              if (zoomTween) zoomTween.kill();
               if (contexto.reducido) {
                 beeswarm.zoom(1, desde, null);
               } else {
@@ -1314,11 +1367,10 @@
           const el = response.element;
           if (!el.dataset.fase) return;
           const paso = PASOS.find((p) => p.el === el);
-          if (!paso || !beeswarm) return;
+          if (!paso || !beeswarm || paso !== pasoActivo) return;
 
-          if (paso.fase === "entrada") {
-            beeswarm.zoom(response.progress, paso.desdeZoom, paso.dim);
-          } else if (paso.fase === "indicador" && paso.indicador.bandera && filasDimMontadas) {
+          // La "entrada" ya no se ata al progreso (ver animarZoom).
+          if (paso.fase === "indicador" && paso.indicador.bandera && filasDimMontadas) {
             const ind = paso.indicador;
             const mapa = mapaValorInterpolado(ind.filaLocalidades, response.progress);
             beeswarm.actualizarValores(paso.dim, mapa);
