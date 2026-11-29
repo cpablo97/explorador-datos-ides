@@ -24,6 +24,10 @@
 }
 
 .ficha-detalle-cell {
+  /* Los ítems de grilla no se encogen por debajo de su contenido por
+     defecto — sin esto, la fórmula KaTeX ensanchaba toda la columna en
+     vez de scrollear dentro de su propia celda. */
+  min-width: 0;
   padding: 2rem 2rem;
   border-right: 1px solid var(--color-callout-border);
   border-bottom: 1px solid var(--color-callout-border);
@@ -124,7 +128,10 @@
 
 @media (max-width: 768px) {
   .ficha-detalle {
-    grid-template-columns: 1fr;
+    /* minmax(0, …) y no 1fr a secas: 1fr = minmax(auto, 1fr), que se
+       estira al ancho mínimo del contenido más ancho (la fórmula) y
+       desbordaba toda la ficha a ~500px en un teléfono. */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "nombre"
       "dimension"

@@ -92,6 +92,14 @@
        TIPOGRAFÍA
        ============================================ */
 
+    /* ============================================
+       LAYOUT
+       ============================================ */
+
+    /* Margen lateral de .page (nav, miga de pan y todo el contenido):
+       16px en teléfono → 40px desde ~1330px. */
+    --page-gutter: clamp(1rem, 3vw, 2.5rem);
+
     --font-primary: 'Sora', sans-serif;
     /* Fichas técnicas por dimensión (ver context/fichas-tecnicas.md), la
        página de Preguntas Frecuentes y el Glosario: el cuerpo de texto en

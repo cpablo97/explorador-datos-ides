@@ -160,6 +160,10 @@
 .glosario-card__fuente a {
   color: inherit;
 }
+/* URLs completas sin espacios: se parten si no caben (ver fuentes.css). */
+.glosario-card__fuente {
+  overflow-wrap: anywhere;
+}
 
 /* Mismo patrón de subrayado-resaltador que .glosario-hero__title/
    .header__title (color de texto siempre --color-text-primary; el color
